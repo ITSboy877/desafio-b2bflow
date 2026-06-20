@@ -1,22 +1,28 @@
 import os
 from dotenv import load_dotenv
+from supabase import create_client, Client
 
-def inicializar_sistema():
-    """
-    Carrega as configurações iniciais do projeto.
-    Este é o ponto de partida do desafio B2BFlow.
-    """
-    # Carrega as variáveis de ambiente do arquivo .env
-    load_dotenv()
-    
-    print("[LOG] Ambiente carregado com sucesso.")
-    
-    # Validação simples para garantir que o ambiente local possui as chaves necessárias
-    url_banco = os.getenv("SUPABASE_URL")
-    if url_banco:
-        print(f"[LOG] Configuração detectada para o projeto: {url_banco}")
-    else:
-        print("[AVISO] Nenhuma configuração de ambiente encontrada.")
+# Carrega as variáveis de ambiente
+load_dotenv()
+
+SUPABASE_URL = os.getenv("SUPABASE_URL")
+SUPABASE_KEY = os.getenv("SUPABASE_KEY")
+
+def buscar_contatos():
+    # Se conecta ao Supabase e busca a lista de pessoas cadastradas.
+    print("[LOG] Conectando ao Supabase para buscar os contatos...")
+    try:
+        # Inicializa o cliente
+        supabase: Client = create_client(SUPABASE_URL, SUPABASE_KEY)
+        
+        # Busca todas as pessoas cadastradas
+        resposta = supabase.table("contatos").select("*").execute()
+        return resposta.data
+    except Exception as e:
+        print(f"[ERRO] Falha ao conectar ou buscar dados no Supabase: {e}")
+        return []
 
 if __name__ == "__main__":
-    inicializar_sistema()
+    print("[LOG] Iniciando etapa de integração com o banco de dados.")
+    contatos = buscar_contatos()
+    print(f"[LOG] Busca finalizada. Total de contatos encontrados: {len(contatos)}")
